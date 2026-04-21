@@ -1,0 +1,100 @@
+
+
+  ======================================================================
+  SCENARIO PERFORMANCE COMPARISON
+  ======================================================================
+  ╔══════════════════════════════╦══════════════════╦══════════════════╗
+  ║ Metric                       ║ Normal (25 hires) ║ Spike (75 hires)  ║
+  ╠══════════════════════════════╬══════════════════╬══════════════════╣
+  ║ Total Tasks                  ║       200        ║       600         ║
+  ║ Success Rate                 ║      100.0%      ║      100.0%       ║
+  ║ Failure Rate                 ║       0.0%       ║       0.0%        ║
+  ║ Avg Processing Time          ║      64.69s      ║      62.87s       ║
+  ║ Std Dev (Proc. Time)         ║      24.1s       ║      23.3s        ║
+  ║ Peak Queue Backlog           ║     3 tasks      ║     54 tasks     !║
+  ║ Bot Utilization (avg)        ║      43.61%      ║      94.81%      !║
+  ║ Retry Rate                   ║       6.0%       ║      5.17%        ║
+  ║ Retry Success Rate           ║      100.0%      ║      100.0%       ║
+  ║ Throughput (tasks/hr)        ║      196.9       ║      439.72       ║
+  ║ Required Bots @80%           ║        5         ║        13         ║
+  ╚══════════════════════════════╩══════════════════╩══════════════════╝
+  ! = threshold breached
+
+  ======================================================================
+  BOT UTILIZATION BY DEPARTMENT  (█ = utilized | ░ = idle)
+  ======================================================================
+
+  HR       Normal  ██████████░░░░░░░░░░░░░░   43.1%
+  HR       Spike   ██████████████████████░░   94.0%  ← WARNING
+
+  IT       Normal  ██████████░░░░░░░░░░░░░░   44.3%
+  IT       Spike   ██████████████████████░░   94.2%  ← WARNING
+
+  Finance  Normal  ██████████░░░░░░░░░░░░░░   43.3%
+  Finance  Spike   ███████████████████████░   97.0%  ← CRITICAL
+
+  Utilization Gap vs 80% Target (positive = over capacity):
+  HR        Normal:  -36.9%   Spike: +  14.0%
+  IT        Normal:  -35.7%   Spike: +  14.2%
+  Finance   Normal:  -36.7%   Spike: +  16.9%
+
+  ======================================================================
+  SCALING STRATEGY & RISK ASSESSMENT
+  ======================================================================
+
+  RISK ASSESSMENT (based on spike scenario utilization)
+
+  HR          [MEDIUM ]  Limited headroom — manageable with retry tuning
+  IT          [MEDIUM ]  Limited headroom — manageable with retry tuning
+  Finance     [HIGH   ]  Zero headroom — queue growth guaranteed during spike
+
+  SCALE RECOMMENDATION
+
+  Option A — Do Nothing
+    Outcome  : 100.0% success rate at spike | 54-task peak backlog
+    Risk     : IT queue will overflow on months with > 60 hires
+    Cost     : $0 additional | ongoing manual triage required
+
+  Option B — Scale Now (Recommended)
+    Add      : 5 bot(s) (IT: +4, HR: +1) to reach 13 total
+    Monthly  : +$6,000/month licensing cost
+    ROI      : 139.58% annually | Payback: 5.0 months
+    Outcome  : Reduces spike utilization below 80% threshold
+
+  Option C — Scale Smart
+    Strategy : Pre-provision 5 bot(s) on days 26-31 only
+    Monthly  : +$1,500/month (~25% of full cost, 6-day window)
+    Outcome  : Handles month-end spike without full-month licensing
+
+  ----------------------------------------------------------------------
+  PRE-SPIKE CHECKLIST  (action 2 weeks before month-end)
+
+    [ ] Verify IT bot pool capacity and license availability
+    [ ] Clear non-critical task backlog before day 26
+    [ ] Enable queue depth and retry threshold alerts
+    [ ] Notify IT team of expected provisioning volume increase
+    [ ] Run a 10-task smoke test across all 3 bot departments
+    [ ] Confirm fallback: manual escalation path is staffed and documented
+
+  FAILURE RECOVERY PROCEDURES
+
+  Single bot failure  →  Redistribute its queue to remaining dept bots
+  IT dept failure     →  Pause Finance tasks (depend on IT provisioning)
+                         Escalate to manual processing within 30 min
+  Queue backlog > 30  →  Activate standby bots immediately; page on-call
+  Success rate < 88%  →  Halt new task intake; audit failure logs
+
+  MONITORING THRESHOLDS
+
+  Queue backlog  > 15     [WARNING  ]  Monitor closely — approaching capacity
+  Queue backlog  > 30     [CRITICAL ]  Trigger scaling immediately
+  Bot util       > 90%    [WARNING  ]  Pre-scale alert — spike may be imminent
+  Bot util       > 95%    [CRITICAL ]  Zero headroom — add bots now
+  Success rate   < 92%    [WARNING  ]  Investigate bot health and failure logs
+  Success rate   < 88%    [CRITICAL ]  Halt intake; manual review required
+  Retry rate     >  8%    [WARNING  ]  Review failure root cause per department
+
+  ======================================================================
+  Simulation complete. Current utilization: Normal=43.61%  Spike=94.81%
+  ======================================================================
+
